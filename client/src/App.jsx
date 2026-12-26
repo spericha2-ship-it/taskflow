@@ -159,7 +159,9 @@ function App() {
               <option>Completed</option>
             </select>
 
-            <button type="submit">Add Task</button>
+            <button type="submit" className="btn btn-primary">
+              Add Task
+            </button>
           </form>
         </section>
 
@@ -202,8 +204,15 @@ function App() {
                       </select>
 
                       <div className="task-actions">
-                        <button type="submit">Save Changes</button>
-                        <button type="button" onClick={cancelEdit}>
+                        <button type="submit" className="btn btn-primary">
+                          Save Changes
+                        </button>
+
+                        <button
+                          type="button"
+                          className="btn btn-cancel"
+                          onClick={cancelEdit}
+                        >
                           Cancel
                         </button>
                       </div>
@@ -215,12 +224,23 @@ function App() {
               if (isConfirmingDelete) {
                 return (
                   <div className="task-item" key={task.id}>
-                    <p>Delete "{task.title}"?</p>
+                    <p>
+                      Delete &quot;{task.title}&quot;?
+                    </p>
+
                     <div className="task-actions">
-                      <button onClick={() => deleteTask(task.id)}>
+                      <button
+                        className="btn btn-danger"
+                        onClick={() => deleteTask(task.id)}
+                      >
                         Delete
                       </button>
-                      <button type="button" onClick={cancelDelete}>
+
+                      <button
+                        type="button"
+                        className="btn btn-cancel"
+                        onClick={cancelDelete}
+                      >
                         Cancel
                       </button>
                     </div>
@@ -233,12 +253,23 @@ function App() {
                   <h3>{task.title}</h3>
                   <p>{task.description}</p>
                   <strong>Status: {task.status}</strong>
+
                   <div className="task-actions">
-                    <button onClick={() => startEdit(task)}>Edit</button>
-                    <button onClick={() => confirmDelete(task.id)}>
+                    <button
+                      className="btn btn-edit"
+                      onClick={() => startEdit(task)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className="btn btn-danger"
+                      onClick={() => confirmDelete(task.id)}
+                    >
                       Delete
                     </button>
                   </div>
+
                   <hr />
                 </div>
               );
