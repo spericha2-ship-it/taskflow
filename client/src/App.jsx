@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import './App.css';
 
@@ -7,6 +6,12 @@ function App() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState('Pending');
+
+  const [editingTaskId, setEditingTaskId] = useState(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editDescription, setEditDescription] = useState('');
+  const [editStatus, setEditStatus] = useState('Pending');
+  const [deletingTaskId, setDeletingTaskId] = useState(null);
 
   const addTask = (e) => {
     e.preventDefault();
@@ -25,6 +30,57 @@ function App() {
     setTitle('');
     setDescription('');
     setStatus('Pending');
+  };
+
+  const startEdit = (task) => {
+    setEditingTaskId(task.id);
+    setEditTitle(task.title);
+    setEditDescription(task.description);
+    setEditStatus(task.status);
+  };
+
+  const saveEdit = (e, taskId) => {
+    e.preventDefault();
+
+    if (!editTitle.trim()) return;
+
+    setTasks(
+      tasks.map((task) =>
+        task.id === taskId
+          ? {
+              ...task,
+              title: editTitle.trim(),
+              description: editDescription.trim(),
+              status: editStatus,
+            }
+          : task
+      )
+    );
+
+    setEditingTaskId(null);
+    setEditTitle('');
+    setEditDescription('');
+    setEditStatus('Pending');
+  };
+
+  const cancelEdit = () => {
+    setEditingTaskId(null);
+    setEditTitle('');
+    setEditDescription('');
+    setEditStatus('Pending');
+  };
+
+  const confirmDelete = (taskId) => {
+    setDeletingTaskId(taskId);
+  };
+
+  const cancelDelete = () => {
+    setDeletingTaskId(null);
+  };
+
+  const deleteTask = (taskId) => {
+    setTasks(tasks.filter((task) => task.id !== taskId));
+    setDeletingTaskId(null);
   };
 
   const totalTasks = tasks.length;
@@ -113,14 +169,80 @@ function App() {
           {tasks.length === 0 ? (
             <p>No tasks added yet.</p>
           ) : (
-            tasks.map((task) => (
-              <div className="task-item" key={task.id}>
-                <h3>{task.title}</h3>
-                <p>{task.description}</p>
-                <strong>Status: {task.status}</strong>
-                <hr />
-              </div>
-            ))
+            tasks.map((task) => {
+              const isEditing = editingTaskId === task.id;
+              const isConfirmingDelete = deletingTaskId === task.id;
+
+              if (isEditing) {
+                return (
+                  <div className="task-item" key={task.id}>
+                    <form onSubmit={(e) => saveEdit(e, task.id)}>
+                      <label>Task Title</label>
+                      <input
+                        type="text"
+                        value={editTitle}
+                        onChange={(e) => setEditTitle(e.target.value)}
+                        required
+                      />
+
+                      <label>Description</label>
+                      <textarea
+                        value={editDescription}
+                        onChange={(e) => setEditDescription(e.target.value)}
+                      />
+
+                      <label>Status</label>
+                      <select
+                        value={editStatus}
+                        onChange={(e) => setEditStatus(e.target.value)}
+                      >
+                        <option>Pending</option>
+                        <option>In Progress</option>
+                        <option>Completed</option>
+                      </select>
+
+                      <div className="task-actions">
+                        <button type="submit">Save Changes</button>
+                        <button type="button" onClick={cancelEdit}>
+                          Cancel
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                );
+              }
+
+              if (isConfirmingDelete) {
+                return (
+                  <div className="task-item" key={task.id}>
+                    <p>Delete "{task.title}"?</p>
+                    <div className="task-actions">
+                      <button onClick={() => deleteTask(task.id)}>
+                        Delete
+                      </button>
+                      <button type="button" onClick={cancelDelete}>
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                );
+              }
+
+              return (
+                <div className="task-item" key={task.id}>
+                  <h3>{task.title}</h3>
+                  <p>{task.description}</p>
+                  <strong>Status: {task.status}</strong>
+                  <div className="task-actions">
+                    <button onClick={() => startEdit(task)}>Edit</button>
+                    <button onClick={() => confirmDelete(task.id)}>
+                      Delete
+                    </button>
+                  </div>
+                  <hr />
+                </div>
+              );
+            })
           )}
         </section>
       </main>
